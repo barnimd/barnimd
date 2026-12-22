@@ -1,0 +1,23 @@
+name: Redraw Pac-Man
+
+on:
+  schedule:
+    - cron: "17 20 * * *" # 03:17 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/arcade.py pacman
+      - name: Commit if the level changed
+        run: |
+          git diff --quiet -- assets/pacman.svg && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Redraw Pac-Man" -- assets/pacman.svg
+          git push
